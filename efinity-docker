@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+#REGISTRY=ghcr.io/sstaehli
+REGISTRY=build
+
+# Host Xauthority (use $XAUTHORITY if set, otherwise $HOME/.Xauthority)
+XAUTH=${XAUTHORITY:-${HOME:-}/.Xauthority}
+if [ ! -r "$XAUTH" ]; then
+    echo "Warning: Xauthority file '$XAUTH' not found or unreadable."
+    exit 1
+fi
+
+docker run -it \
+    -e HOST_UID=$(id -u) \
+    -e HOST_GID=$(id -g) \
+    -e DISPLAY="$DISPLAY" \
+    -e XAUTHORITY=/root/.Xauthority \
+    -v "$XAUTH":/root/.Xauthority:ro \
+    -v /tmp/.X11-unix:/tmp/.X11-unix \
+    -v $(pwd):/workspace \
+    -w /workspace \
+    --rm \
+    $REGISTRY/efinix-toolchain:latest \
+    bash -lc \
+        'HOST_UID=${HOST_UID:-1000}
+        HOST_GID=${HOST_GID:-1000}
+
+        if ! getent group "$HOST_GID" >/dev/null; then
+            groupadd -g "$HOST_GID" hostgroup
+        fi
+
+        GROUP_NAME=$(getent group "$HOST_GID" | cut -d: -f1)
+
+        if ! getent passwd "$HOST_UID" >/dev/null; then
+            useradd -m -u "$HOST_UID" -g "$GROUP_NAME" hostuser
+        fi
+
+        USER_NAME=$(getent passwd "$HOST_UID" | cut -d: -f1)
+
+        mkdir -p /home/"$USER_NAME"/.efinity
+        chown -R "$USER_NAME":"$GROUP_NAME" /home/"$USER_NAME"/.efinity
+
+        exec gosu "$USER_NAME" "$@"' -- bash #efinity "$@"
