@@ -1,4 +1,5 @@
 REGISTRY?=gitlab-registry.airhead.ch
+DOWNLOAD_URL:=https://www.efinixinc.com/dl/efinity-2026.2.305-linux-x64.tar.bz2
 TAG:=2026.1
 
 .PHONY: all
@@ -7,6 +8,7 @@ all: create_image push_image
 
 .PHONY: create_image
 create_image:
+	wget $(DOWNLOAD_URL)
 	docker build \
 	--file ./Dockerfile \
 	--tag build/efinix-toolchain:$(TAG) \
