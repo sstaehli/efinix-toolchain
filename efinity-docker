@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-#REGISTRY=ghcr.io/sstaehli
-REGISTRY=build
+REGISTRY=ghcr.io/sstaehli
 
 # Host Xauthority (use $XAUTHORITY if set, otherwise $HOME/.Xauthority)
 XAUTH=${XAUTHORITY:-${HOME:-}/.Xauthority}
@@ -39,4 +38,4 @@ docker run -it \
         mkdir -p /home/"$USER_NAME"/.efinity
         chown -R "$USER_NAME":"$GROUP_NAME" /home/"$USER_NAME"/.efinity
 
-        exec gosu "$USER_NAME" "$@"' -- bash #efinity "$@"
+        exec gosu "$USER_NAME" "$@"' -- efinity "$@"
