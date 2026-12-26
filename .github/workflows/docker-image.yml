@@ -31,8 +31,10 @@ jobs:
         docker build \
           --file Dockerfile \
           --tag ghcr.io/${{ github.repository_owner }}/efinix-toolchain:latest \
+          --tag ghcr.io/${{ github.repository_owner }}/efinix-toolchain:${EFINITY_VERSION} \
           --no-cache .
           
     - name: Publish
       run: |
         docker push ghcr.io/${{ github.repository_owner }}/efinix-toolchain:latest
+        docker push ghcr.io/${{ github.repository_owner }}/efinix-toolchain:${EFINITY_VERSION}
